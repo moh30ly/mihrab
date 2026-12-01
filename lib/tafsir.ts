@@ -90,6 +90,7 @@ export const TAFSIRS: TafsirInfo[] = [
   mukhtasar("tr", "Kur’an-ı Kerim’in Muhtasar Tefsiri", "turkish-mokhtasar", 258),
   mukhtasar("zh", "古兰经简明注释", "chinese-mokhtasar", 264),
   mukhtasar("ja", "クルアーン簡潔注釈", "japanese-mokhtasar", 265),
+  mukhtasar("ru", "Краткий тафсир Священного Корана", "russian-mokhtasar", 262),
 ]
 
 // I‘rab (grammatical analysis) books, shown from their own button in the reader.

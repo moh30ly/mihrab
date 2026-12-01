@@ -3,12 +3,13 @@
 // When a commentary explains several ayahs at once (Tafsir al-Muyassar), the
 // repeated text is stored once and the following ayahs hold null.
 // Source mirror: https://github.com/fawazahmed0/quran-api (texts unchanged).
-// Run: node scripts/import-translations.mjs
+// Run: node scripts/import-translations.mjs [code ...]  (no codes: every translation)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 const src = readFileSync(join(process.cwd(), "lib", "translations.ts"), "utf8")
 const pairs = [...src.matchAll(/code: "(\w+)"[^}]*?edition: "([\w-]+)"/g)].map((m) => [m[1], m[2]])
+  .filter(([code]) => process.argv.length <= 2 || process.argv.slice(2).includes(code))
 const counts = JSON.parse(readFileSync(join(process.cwd(), "data", "quran", "surahs.json"), "utf8")).map((s) => s.verses)
 
 for (const [code, edition] of pairs) {

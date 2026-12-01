@@ -84,6 +84,7 @@ const YT_LANG: Record<string, { hl: string; cc: string }> = {
   tr: { hl: "tr", cc: "tr" },
   pt: { hl: "pt-BR", cc: "pt" },
   es: { hl: "es", cc: "es" },
+  ru: { hl: "ru", cc: "ru" },
 }
 
 export function youtubeLang(locale: string) {

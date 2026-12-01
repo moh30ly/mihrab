@@ -26,11 +26,11 @@ npm run build
 - Turn the phone until the gold mark is at the top of the Qibla dial. On a computer, north stays at the top.
 - Choose a calculation method, standard or Hanafi Asr, a high-latitude rule, and minute adjustments so the times can match a mosque timetable.
 - Turn on reminders for any of the five prayers, at the time or 5, 10, or 15 minutes before.
-- Read all 114 surahs of the Quran in Arabic, with the meaning in English, Arabic (Tafsir al-Muyassar), German, Italian, Chinese, Japanese, Turkish, Portuguese or Spanish, a text-size control, and “continue reading” from the last ayah you reached.
+- Read all 114 surahs of the Quran in Arabic, with the meaning in English, Arabic (Tafsir al-Muyassar), German, Italian, Chinese, Japanese, Turkish, Portuguese, Spanish or Russian, a text-size control, and “continue reading” from the last ayah you reached.
 
 On the website, reminders need the page to stay open. The Android app schedules them as phone notifications for the next seven days, so they arrive with the app closed.
-- Open the tafsir of any ayah: al-Mukhtasar in Arabic, English, Italian, Spanish, Turkish, Chinese and Japanese, and in Arabic al-Sa‘di, Ibn Kathir, al-Jalalayn and al-Baghawi.
-- Read and search the hadith collections: Sahih al-Bukhari, Sahih Muslim, the Forty Hadith of an-Nawawi, Forty Hadith Qudsi, the four Sunan and the Muwatta, in Arabic with English (and Turkish), book by book.
+- Open the tafsir of any ayah: al-Mukhtasar in Arabic, English, Italian, Spanish, Turkish, Chinese, Japanese and Russian, and in Arabic al-Sa‘di, Ibn Kathir, al-Jalalayn and al-Baghawi.
+- Read and search the hadith collections: Sahih al-Bukhari, Sahih Muslim, the Forty Hadith of an-Nawawi, Forty Hadith Qudsi, the four Sunan and the Muwatta, in Arabic with English (and Turkish; Russian for al-Bukhari, Muslim and Abu Dawud), book by book.
 - Read the morning and evening athkar from Hisn al-Muslim, with a tap counter.
 - Get reminders for Duha, the morning and evening athkar, a weekly sadaqah day, and your yearly zakat date on the Hijri calendar.
 

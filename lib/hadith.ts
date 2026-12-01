@@ -18,11 +18,11 @@ export type HadithCollection = {
 }
 
 export const HADITH_COLLECTIONS: HadithCollection[] = [
-  { id: "bukhari", key: "bukhari", english: "Sahih al-Bukhari", arabic: "صحيح البخاري", author: "Imam al-Bukhari (d. 256 AH)", extra: ["tr"] },
-  { id: "muslim", key: "muslim", english: "Sahih Muslim", arabic: "صحيح مسلم", author: "Imam Muslim (d. 261 AH)", extra: ["tr"] },
+  { id: "bukhari", key: "bukhari", english: "Sahih al-Bukhari", arabic: "صحيح البخاري", author: "Imam al-Bukhari (d. 256 AH)", extra: ["tr", "ru"] },
+  { id: "muslim", key: "muslim", english: "Sahih Muslim", arabic: "صحيح مسلم", author: "Imam Muslim (d. 261 AH)", extra: ["tr", "ru"] },
   { id: "nawawi", key: "nawawi", english: "The Forty Hadith of an-Nawawi", arabic: "الأربعون النووية", author: "Imam an-Nawawi (d. 676 AH)", extra: ["tr"] },
   { id: "qudsi", key: "qudsi", english: "Forty Hadith Qudsi", arabic: "الأحاديث القدسية الأربعون", author: "", extra: [] },
-  { id: "abudawud", key: "abudawud", english: "Sunan Abi Dawud", arabic: "سنن أبي داود", author: "Imam Abu Dawud (d. 275 AH)", extra: ["tr"] },
+  { id: "abudawud", key: "abudawud", english: "Sunan Abi Dawud", arabic: "سنن أبي داود", author: "Imam Abu Dawud (d. 275 AH)", extra: ["tr", "ru"] },
   { id: "tirmidhi", key: "tirmidhi", english: "Jami‘ at-Tirmidhi", arabic: "جامع الترمذي", author: "Imam at-Tirmidhi (d. 279 AH)", extra: ["tr"] },
   { id: "nasai", key: "nasai", english: "Sunan an-Nasa’i", arabic: "سنن النسائي", author: "Imam an-Nasa’i (d. 303 AH)", extra: ["tr"] },
   { id: "ibnmajah", key: "ibnmajah", english: "Sunan Ibn Majah", arabic: "سنن ابن ماجه", author: "Imam Ibn Majah (d. 273 AH)", extra: ["tr"] },
@@ -47,6 +47,7 @@ export type Hadith = {
   ar: string
   en: string
   tr?: string
+  ru?: string
   /** Gradings: [scholar, grade]. */
   g?: [string, string][]
 }

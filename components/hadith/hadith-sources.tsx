@@ -2,7 +2,7 @@ export function HadithSources() {
   return (
     <footer className="mt-12 border-t border-border pt-6 text-sm leading-6 text-muted-foreground">
       <p>
-        Arabic texts, English and Turkish translations, and gradings from the{" "}
+        Arabic texts, English, Turkish and Russian translations, and gradings from the{" "}
         <a className="underline underline-offset-2" href="https://github.com/fawazahmed0/hadith-api" rel="noopener">
           hadith-api
         </a>{" "}

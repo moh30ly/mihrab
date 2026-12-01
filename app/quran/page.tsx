@@ -22,7 +22,7 @@ export default function QuranPage() {
         <ArabicTitle className="font-quran">القرآن الكريم</ArabicTitle>
         <h1 className="font-heading text-4xl tracking-tight text-grove"><T k="The Holy Quran" /></h1>
         <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-muted-foreground">
-          <T k="All 114 surahs in Arabic, with the meaning in English and eight more languages." />
+          <T k="All 114 surahs in Arabic, with the meaning in English and nine more languages." />
         </p>
       </header>
       <Frieze className="mx-auto mt-4 max-w-sm" />

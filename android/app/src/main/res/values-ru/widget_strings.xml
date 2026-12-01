@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_label">Следующий намаз</string>
+    <string name="widget_large_label">Время намаза</string>
+    <string name="widget_small_description">Следующий намаз и время, оставшееся до него.</string>
+    <string name="widget_large_description">Следующий намаз с обратным отсчётом, пять намазов на сегодня, дата по хиджре и доброе дело на день.</string>
+    <string name="widget_empty">Откройте Mihrab и выберите своё местоположение.</string>
+</resources>

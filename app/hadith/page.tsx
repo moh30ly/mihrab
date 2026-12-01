@@ -10,7 +10,7 @@ import { T } from "@/lib/i18n"
 export const metadata: Metadata = {
   title: "Hadith collections — Sahih al-Bukhari, Sahih Muslim, the Forty Hadith and more",
   description:
-    "Read and search Sahih al-Bukhari, Sahih Muslim, the Forty Hadith of an-Nawawi, Forty Hadith Qudsi and the Sunan, in Arabic with English and Turkish translations.",
+    "Read and search Sahih al-Bukhari, Sahih Muslim, the Forty Hadith of an-Nawawi, Forty Hadith Qudsi and the Sunan, in Arabic with English, Turkish and Russian translations.",
   alternates: { canonical: "/hadith/" },
 }
 
