@@ -303,7 +303,7 @@ export function SpeechModel() {
 
 const ALWAYS = [
   "The Quran in the Uthmani script",
-  "Its meaning in English and eight more languages",
+  "Its meaning in English and nine more languages",
   "Al-Mukhtasar tafsir and Al-I‘rab al-Muyassar",
   "Memorization: hiding words, your progress and typing an ayah",
   "Your notes and where you left off",

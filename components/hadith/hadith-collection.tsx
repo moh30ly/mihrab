@@ -190,7 +190,8 @@ function BookView({
 function HadithCard({ collectionId, book, hadith }: { collectionId: string; book: number; hadith: Hadith }) {
   const { t, locale } = useT()
   const name = collectionById(collectionId)?.english ?? ""
-  const translation = locale === "tr" && hadith.tr ? { lang: "tr", text: hadith.tr } : { lang: "en", text: hadith.en }
+  const own = locale === "tr" || locale === "ru" ? hadith[locale] : undefined
+  const translation = own ? { lang: locale, text: own } : { lang: "en", text: hadith.en }
   return (
     <li id={`hadith-${hadith.n}`} className="andalus-card scroll-mt-20 px-4 py-4">
       <a href={`#book-${book}-h${hadith.n}`} className="text-sm font-medium text-brass tabular-nums">

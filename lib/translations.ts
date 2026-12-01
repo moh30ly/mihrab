@@ -102,6 +102,16 @@ export const TRANSLATIONS: TranslationInfo[] = [
     dir: "ltr",
     edition: "spa-muhammadisagarc",
   },
+  {
+    code: "ru",
+    language: "Russian",
+    nativeName: "Русский",
+    title: "Эльмир Кулиев",
+    source: "Tanzil.net",
+    sourceUrl: "https://tanzil.net/trans/ru.kuliev",
+    dir: "ltr",
+    edition: "rus-elmirkuliev",
+  },
 ]
 
 export function translationByCode(code: string) {

@@ -14,6 +14,7 @@ import { noteId, readLastRead, saveLastRead, useNotes } from "@/lib/quran-notes"
 import { TRANSLATIONS, translationByCode } from "@/lib/translations"
 import { cn } from "@/lib/utils"
 import { useT } from "@/lib/i18n"
+import { getLocale } from "@/lib/i18n/store"
 
 type Verse = { number: number; arabic: string; english: string }
 type Mode = "scroll" | "book"
@@ -21,10 +22,16 @@ type Prefs = { translation: boolean; size: number; lang: string; mode: Mode }
 const SIZES = ["S", "M", "L", "XL"] as const
 const DEFAULT_PREFS: Prefs = { translation: true, size: 1, lang: "en", mode: "scroll" }
 
+/** Before a choice is saved, the meaning follows the interface language (Arabic readers keep English). */
+function defaultPrefs(): Prefs {
+  const locale = getLocale()
+  return locale !== "ar" && translationByCode(locale) ? { ...DEFAULT_PREFS, lang: locale } : DEFAULT_PREFS
+}
+
 function loadPrefs(): Prefs {
   try {
     const raw = window.localStorage.getItem(QURAN_PREFS_KEY)
-    if (!raw) return DEFAULT_PREFS
+    if (!raw) return defaultPrefs()
     const v = JSON.parse(raw) as Partial<Prefs>
     return {
       translation: v.translation !== false,
@@ -33,7 +40,7 @@ function loadPrefs(): Prefs {
       mode: v.mode === "book" ? "book" : "scroll",
     }
   } catch {
-    return DEFAULT_PREFS
+    return defaultPrefs()
   }
 }
 

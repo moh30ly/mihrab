@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/quran/[surah]">):
   if (!info) return {}
   return {
     title: `Surah ${info.transliteration} (${info.name}) — ${info.translation}`,
-    description: `Read Surah ${info.transliteration}, ${info.translation}, surah ${info.id} of the Quran with ${info.verses} ayahs, in Arabic with translations in English, Arabic (Tafsir al-Muyassar), German, Italian, Chinese, Japanese, Turkish, Portuguese and Spanish.`,
+    description: `Read Surah ${info.transliteration}, ${info.translation}, surah ${info.id} of the Quran with ${info.verses} ayahs, in Arabic with translations in English, Arabic (Tafsir al-Muyassar), German, Italian, Chinese, Japanese, Turkish, Portuguese, Spanish and Russian.`,
     alternates: { canonical: `/quran/${info.id}/` },
   }
 }

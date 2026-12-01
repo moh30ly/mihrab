@@ -152,7 +152,7 @@ async function tafsir() {
 // ---- Hadith -----------------------------------------------------------------
 // fawazahmed0/hadith-api (Unlicense): https://github.com/fawazahmed0/hadith-api
 const HADITH_REF = "1"
-const HADITH_LANGS = { en: "eng", tr: "tur" }
+const HADITH_LANGS = { en: "eng", tr: "tur", ru: "rus" }
 
 /** Same rules as normalizeForSearch in lib/hadith.ts. */
 function normalizeForSearch(text) {
