@@ -1,0 +1,23 @@
+name: Shared recitations count
+
+# Totals of the recitations people chose to share (scripts/asr-train/donation_stats.py):
+# donors, hours, verified hours. Prints counts only, never ids, text or audio.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-vy5orn]
+    paths: [scripts/asr-train/donation_stats.py, .github/workflows/recordings-stats.yml]
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python scripts/asr-train/donation_stats.py
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
