@@ -1,0 +1,28 @@
+name: Reciter data
+
+# Fetches ayah timings and sizes for reciters recorded one MP3 per surah
+# (scripts/fetch-ayah-timings.mjs) and commits them to the branch that asked.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: [scripts/fetch-ayah-timings.mjs]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/fetch-ayah-timings.mjs
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add data/ayah-timings data/recitation-sizes.json
+          git diff --cached --quiet || { git commit -m "Update reciter ayah timings and sizes"; git push; }
