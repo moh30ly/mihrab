@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">古兰经诵读</string>
+    <string name="recitation_channel_description">显示正在播放的诵读，使其在屏幕关闭时继续</string>
+    <string name="recitation_pause">暂停</string>
+    <string name="recitation_play">播放</string>
+    <string name="recitation_stop">停止</string>
+</resources>

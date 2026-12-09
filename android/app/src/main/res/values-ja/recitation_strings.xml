@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">クルアーン朗誦</string>
+    <string name="recitation_channel_description">画面がオフでも続くよう、再生中の朗誦を表示します</string>
+    <string name="recitation_pause">一時停止</string>
+    <string name="recitation_play">再生</string>
+    <string name="recitation_stop">停止</string>
+</resources>

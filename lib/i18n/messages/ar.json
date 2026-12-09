@@ -721,7 +721,7 @@
   "{n} million": "{n} مليون",
   "{n} missed": "{n} فائتة",
   "{n} notes": "{n} ملاحظات",
-  "{n} of 114 surahs downloaded": "تم تنزيل {n} من 114 سورة",
+  "{n} of {total} surahs downloaded": "تم تنزيل {n} من {total} سورة",
   "{n} right": "{n} صحيحة",
   "{n} rounds completed": "اكتملت {n} دورات",
   "{n} thousand": "{n} ألف",

@@ -721,7 +721,7 @@
   "{n} million": "{n} млн",
   "{n} missed": "Пропущено: {n}",
   "{n} notes": "{n} {n|заметка|заметки|заметок}",
-  "{n} of 114 surahs downloaded": "Скачано сур: {n} из 114",
+  "{n} of {total} surahs downloaded": "Скачано сур: {n} из {total}",
   "{n} right": "Верно: {n}",
   "{n} rounds completed": "{n} {n|круг|круга|кругов} пройдено",
   "{n} thousand": "{n} тыс.",

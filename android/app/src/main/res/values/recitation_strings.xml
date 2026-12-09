@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">Quran recitation</string>
+    <string name="recitation_channel_description">Shows the recitation that is playing, so it keeps going with the screen off</string>
+    <string name="recitation_pause">Pause</string>
+    <string name="recitation_play">Play</string>
+    <string name="recitation_stop">Stop</string>
+</resources>

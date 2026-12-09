@@ -721,7 +721,7 @@
   "{n} million": "{n}百万",
   "{n} missed": "抜け {n}",
   "{n} notes": "メモ{n}件",
-  "{n} of 114 surahs downloaded": "114 スーラ中 {n} をダウンロード済み",
+  "{n} of {total} surahs downloaded": "{total} スーラ中 {n} をダウンロード済み",
   "{n} right": "正解 {n}",
   "{n} rounds completed": "{n} 周完了",
   "{n} thousand": "{n}千",

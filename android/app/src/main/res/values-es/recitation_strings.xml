@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">Recitación del Corán</string>
+    <string name="recitation_channel_description">Muestra la recitación en curso para que siga con la pantalla apagada</string>
+    <string name="recitation_pause">Pausa</string>
+    <string name="recitation_play">Reproducir</string>
+    <string name="recitation_stop">Detener</string>
+</resources>

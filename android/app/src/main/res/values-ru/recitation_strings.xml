@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">Чтение Корана</string>
+    <string name="recitation_channel_description">Показывает текущее чтение, чтобы оно продолжалось при выключенном экране</string>
+    <string name="recitation_pause">Пауза</string>
+    <string name="recitation_play">Слушать</string>
+    <string name="recitation_stop">Стоп</string>
+</resources>
