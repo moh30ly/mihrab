@@ -50,7 +50,12 @@ export function QuranSources() {
         <a className="underline underline-offset-2" href="https://everyayah.com/" rel="noopener">
           EveryAyah
         </a>
-        . The audio is streamed from there when you press play and needs an internet connection.
+        . Raad Al-Kurdi, surah by surah from{" "}
+        <a className="underline underline-offset-2" href="https://mp3quran.net/" rel="noopener">
+          mp3quran.net
+        </a>
+        , with its ayah timings. The audio is streamed when you press play and needs an internet connection, unless you
+        download it in the Android app.
       </p>
       <p>
         {QURAN_SOURCES.dataset}{" "}

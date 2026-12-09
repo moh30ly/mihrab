@@ -24,7 +24,7 @@ import { canListen, ensureMic, listen, type ListenError, type Listening, type Li
 import { ReciterSelect } from "@/components/quran/recitation-bar"
 import { ayahSources, offlineSupported } from "@/lib/offline"
 import { SpeechModel } from "@/components/offline/downloads"
-import { loadRecitationPrefs, playAyahOnce, reciterById, saveRecitationPrefs } from "@/lib/recitation"
+import { ayahSpan, loadRecitationPrefs, playAyahOnce, playSpan, reciterById, saveRecitationPrefs, surahTimings } from "@/lib/recitation"
 import { NoArabicVoiceError, isNativeSpeech, speakArabic, stopSpeaking } from "@/lib/speak"
 import { cn } from "@/lib/utils"
 import { useT } from "@/lib/i18n"
@@ -333,12 +333,19 @@ export function HifzSession({ surahId, verses }: { surahId: number; verses: Vers
     const audio = (audioRef.current ??= new Audio())
     const abort = new AbortController()
     abortRef.current = abort
-    for (const src of ayahSources(reciterById(reciter), surahId, n)) {
+    const r = reciterById(reciter)
+    // A reciter recorded surah by surah: play just this ayah's part of the surah's file.
+    const timings = r.kind === "surah" ? await surahTimings(r, surahId) : null
+    if (run !== playRun.current) return
+    for (const src of r.kind === "surah" && !timings ? [] : ayahSources(r, surahId, n)) {
       try {
         // Loading a new source resets the rate to the default one.
         audio.defaultPlaybackRate = prefsRef.current.speed
         audio.playbackRate = prefsRef.current.speed
-        await playAyahOnce(audio, src, abort.signal)
+        if (timings) {
+          const { start, end } = ayahSpan(timings, n)
+          await playSpan(audio, src, start, end, abort.signal)
+        } else await playAyahOnce(audio, src, abort.signal)
         return
       } catch {
         if (run !== playRun.current) return

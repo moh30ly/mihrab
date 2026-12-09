@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">Kur\'an tilaveti</string>
+    <string name="recitation_channel_description">Ekran kapalıyken de sürmesi için çalan tilaveti gösterir</string>
+    <string name="recitation_pause">Duraklat</string>
+    <string name="recitation_play">Oynat</string>
+    <string name="recitation_stop">Durdur</string>
+</resources>

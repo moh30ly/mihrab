@@ -2,17 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { findVoice } from "@/lib/audio-trim"
-import { ayahSources } from "@/lib/offline"
 import {
+  backgroundPlaybackStarted,
+  backgroundPlaybackStopped,
+  backgroundPlaybackUpdated,
+  onPlaybackAction,
+} from "@/lib/background-playback"
+import { ayahSources, surahSources } from "@/lib/offline"
+import {
+  ayahAt,
+  ayahSpan,
   DEFAULT_RECITATION_PREFS,
   loadRecitationPrefs,
   nextAyah,
   reciterById,
   saveRecitationPrefs,
   startAyah,
+  surahTimings,
   type PlayMode,
   type RecitationPrefs,
   type Reciter,
+  type SurahTimings,
 } from "@/lib/recitation"
 
 export type RecitationStatus = "idle" | "loading" | "playing" | "paused" | "error"
@@ -74,6 +84,12 @@ function newAudioContext(): AudioContext | null {
  *
  * If an ayah can't be decoded (say, a server that doesn't allow it), that ayah plays
  * through a plain audio element instead, as before.
+ *
+ * Reciters recorded one file per surah play that file through the audio element,
+ * starting at the chosen ayah; their ayah timings say which ayah is heard, and where to
+ * repeat or stop in the "one ayah" and "repeat" modes.
+ *
+ * Playback goes on with the screen off: see lib/background-playback.ts.
  */
 export function useRecitation({ surahId, surahName, total }: { surahId: number; surahName: string; total: number }): Recitation {
   const [prefs, setPrefs] = useState<RecitationPrefs>(DEFAULT_RECITATION_PREFS)
@@ -99,6 +115,12 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     deferred: null as number | null,
     /** True while the current ayah plays through the audio element. */
     element: false,
+    /** True while a whole surah's file plays through the audio element (a surah-by-surah reciter). */
+    span: false,
+    /** That surah's ayah timings, or null when it has none. */
+    timings: null as SurahTimings | null,
+    /** Where to seek once the surah's file is loaded (seconds); null when there. */
+    seekTo: null as number | null,
     paused: false,
     fallback: [] as string[],
   })
@@ -106,10 +128,13 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
   useEffect(() => {
     const p = loadRecitationPrefs()
     state.current.prefs = p
+    const r = reciterById(p.reciter)
+    // Have the ayah timings ready before play is pressed.
+    if (r.kind === "surah") void surahTimings(r, surahId)
     // The saved reciter lives in localStorage, which only exists after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPrefs(p)
-  }, [])
+  }, [surahId])
 
   const audio = useCallback(() => {
     if (!audioRef.current) {
@@ -125,19 +150,26 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     return ctxRef.current
   }, [])
 
+  /** What the lock screen and the Android notification say. */
+  const nowPlaying = useCallback(
+    (n: number | null, playing: boolean) => ({
+      title: n == null || n === 0 ? surahName : `${surahName} · ${surahId}:${n}`,
+      text: reciterById(state.current.prefs.reciter).name,
+      playing,
+    }),
+    [surahId, surahName],
+  )
+
   const announce = useCallback(
     (n: number) => {
       state.current.ayah = n
       setAyah(n)
+      const now = nowPlaying(n, true)
       if ("mediaSession" in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: n === 0 ? surahName : `${surahName} · ${surahId}:${n}`,
-          artist: reciterById(state.current.prefs.reciter).name,
-          album: "Mihrab",
-        })
+        navigator.mediaSession.metadata = new MediaMetadata({ title: now.title, artist: now.text, album: "Mihrab" })
       }
     },
-    [surahId, surahName],
+    [nowPlaying],
   )
 
   /** Fetches, decodes and trims one ayah; null when no source could be decoded. */
@@ -179,8 +211,11 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     [context, surahId],
   )
 
-  /** Silences everything lined up, without changing what the screen shows. */
-  const cancel = useCallback(() => {
+  /**
+   * Silences everything lined up, without changing what the screen shows. With
+   * `keepSource`, a surah's file stays loaded, so playing on in it needs no new download.
+   */
+  const cancel = useCallback((keepSource = false) => {
     const s = state.current
     s.gen++
     s.items.forEach(silence)
@@ -189,15 +224,20 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     s.pending = null
     s.deferred = null
     s.paused = false
+    s.seekTo = null
     if (s.element) {
       s.element = false
       const a = audioRef.current
       if (a) {
         a.pause()
-        a.removeAttribute("src")
-        a.load()
+        a.muted = false
+        if (!(keepSource && s.span)) {
+          a.removeAttribute("src")
+          a.load()
+        }
       }
     }
+    s.span = false
   }, [])
 
   const stop = useCallback(() => {
@@ -208,11 +248,32 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     setAyah(null)
     setStatus("idle")
     if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none"
+    backgroundPlaybackStopped()
   }, [cancel])
+
+  /** Follows a surah's file: highlights the ayah heard, and repeats or stops at an ayah's end. */
+  const tickSpan = useCallback(() => {
+    const s = state.current
+    const a = audioRef.current
+    if (!a || !s.timings || s.seekTo != null || a.paused) return
+    const t = a.currentTime
+    const mode = s.prefs.mode
+    if (s.ayah != null && s.ayah > 0 && mode !== "surah") {
+      const { start, end } = ayahSpan(s.timings, s.ayah)
+      if (t >= end) {
+        if (mode === "repeat") a.currentTime = start
+        else stop()
+        return
+      }
+    }
+    const heard = ayahAt(s.timings, t)
+    if (heard !== s.ayah) announce(heard)
+  }, [announce, stop])
 
   // Keeps the highlighted ayah in step with what is heard.
   const tick = useCallback(() => {
     const s = state.current
+    if (s.span) return tickSpan()
     const ctx = ctxRef.current
     if (s.element || !ctx || s.paused) return
     const now = ctx.currentTime
@@ -221,7 +282,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
       if (s.ayah !== item.ayah) announce(item.ayah)
       setStatus("playing")
     } else if (s.items.length === 0 && s.pending != null) setStatus("loading")
-  }, [announce])
+  }, [announce, tickSpan])
 
   // Declared below; the two call each other.
   const lineUpRef = useRef<(n: number, after: number | null, at: number | null, gen: number) => void>(() => {})
@@ -247,6 +308,52 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
       if (after != null) void clip(reciter, after)
     },
     [announce, audio, clip, surahId, total],
+  )
+
+  /** Seeks a surah's file to where it should start, once it is loaded and the timings are known. */
+  const applySeek = useCallback(() => {
+    const s = state.current
+    const a = audioRef.current
+    if (!s.span || s.seekTo == null || !a || a.readyState < 1) return
+    a.currentTime = s.seekTo
+    s.seekTo = null
+    a.muted = false
+  }, [])
+
+  /**
+   * Plays a surah-by-surah reciter's file from ayah `n`. The file starts at once (still
+   * in the tap, so it may make sound), muted until it can seek to the ayah.
+   */
+  const playSpan = useCallback(
+    (n: number) => {
+      const s = state.current
+      const reciter = reciterById(s.prefs.reciter)
+      if (reciter.kind !== "surah") return
+      const a = audio()
+      const gen = s.gen
+      s.element = true
+      s.span = true
+      s.timings = null
+      s.seekTo = n === 0 ? 0 : null
+      announce(n)
+      setStatus("loading")
+      const [src, ...fallback] = surahSources(reciter, surahId)
+      s.fallback = fallback
+      const loaded = a.src === src && a.readyState >= 1
+      if (!loaded) a.src = src
+      a.muted = n !== 0
+      a.play().catch(() => {
+        if (a.error == null && s.ayah === n && gen === s.gen) setStatus("paused")
+      })
+      void surahTimings(reciter, surahId).then((timings) => {
+        if (gen !== s.gen) return
+        s.timings = timings
+        s.seekTo = timings ? ayahSpan(timings, n).start : 0
+        applySeek()
+      })
+      if (loaded) applySeek()
+    },
+    [announce, applySeek, audio, surahId],
   )
 
   /** Lines up the ayah after `item`, if there is one. */
@@ -337,15 +444,18 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
   /** Starts reciting from ayah `n`. Called from a tap, so the audio is allowed to start. */
   const load = useCallback(
     (n: number) => {
-      cancel()
+      const reciter = reciterById(state.current.prefs.reciter)
+      cancel(reciter.kind === "surah")
+      tickRef.current ??= setInterval(() => tickFn.current(), 100)
+      backgroundPlaybackStarted(nowPlaying(n, true), reciter.kind === "ayah")
+      if (reciter.kind === "surah") return playSpan(n)
       const ctx = context()
       if (ctx && ctx.state !== "running") void ctx.resume()
       announce(n)
       setStatus("loading")
-      tickRef.current ??= setInterval(() => tickFn.current(), 100)
       void lineUp(n, null, null, state.current.gen)
     },
-    [announce, cancel, context, lineUp],
+    [announce, cancel, context, lineUp, nowPlaying, playSpan],
   )
 
   const play = useCallback((n: number) => load(startAyah(surahId, n, state.current.prefs.mode)), [load, surahId])
@@ -393,6 +503,8 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     }
     const onEnded = () => {
       if (!s.element) return
+      // The surah's file reached its end.
+      if (s.span) return stop()
       s.element = false
       const now = s.ayah
       const after = now == null ? null : nextAyah(now, total, s.prefs.mode)
@@ -403,23 +515,31 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
       if (!s.element || s.ayah == null) return
       const next = s.fallback.shift()
       if (next) {
+        // A surah's file seeks again once the next source loads.
+        if (s.span && s.seekTo == null && s.ayah) s.seekTo = s.timings ? ayahSpan(s.timings, s.ayah).start : 0
         a.src = next
         void a.play().catch(() => {})
       } else setStatus("error")
     }
+    const onMeta = () => applySeek()
+    const onTime = () => s.span && tickFn.current()
+    a.addEventListener("loadedmetadata", onMeta)
+    a.addEventListener("timeupdate", onTime)
     a.addEventListener("playing", onPlaying)
     a.addEventListener("waiting", onWaiting)
     a.addEventListener("pause", onPause)
     a.addEventListener("ended", onEnded)
     a.addEventListener("error", onError)
     return () => {
+      a.removeEventListener("loadedmetadata", onMeta)
+      a.removeEventListener("timeupdate", onTime)
       a.removeEventListener("playing", onPlaying)
       a.removeEventListener("waiting", onWaiting)
       a.removeEventListener("pause", onPause)
       a.removeEventListener("ended", onEnded)
       a.removeEventListener("error", onError)
     }
-  }, [audio, stop, total])
+  }, [applySeek, audio, stop, total])
 
   // Lock-screen and headset buttons.
   useEffect(() => {
@@ -448,10 +568,26 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     }
   }, [status])
 
+  // The Android notification follows the ayah and pause state.
+  useEffect(() => {
+    if (status !== "idle") backgroundPlaybackUpdated(nowPlaying(ayah, status !== "paused" && status !== "error"))
+  }, [status, ayah, nowPlaying])
+
+  // Its Pause/Play and Stop buttons.
+  useEffect(
+    () =>
+      onPlaybackAction((action) => {
+        if (action === "stop") stop()
+        else toggle()
+      }),
+    [toggle, stop],
+  )
+
   // Leaving the surah stops the recitation.
   useEffect(
     () => () => {
       cancel()
+      backgroundPlaybackStopped()
       if (tickRef.current) clearInterval(tickRef.current)
       tickRef.current = null
       const a = audioRef.current
@@ -475,7 +611,9 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     const s = state.current
     const was = s.ayah
     const playing = was != null && !s.paused && (!s.element || !audioRef.current?.paused)
-    update({ ...s.prefs, reciter: reciterById(id).id })
+    const next = reciterById(id)
+    if (next.kind === "surah") void surahTimings(next, surahId)
+    update({ ...s.prefs, reciter: next.id })
     // Switching voices mid-ayah starts that ayah again in the new voice.
     if (was != null && playing) load(was)
   }

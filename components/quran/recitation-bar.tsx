@@ -5,7 +5,7 @@ import { DownloadHint } from "@/components/offline/download-hint"
 import { formatBytes, useCanDownload, useOfflineState, useOnline } from "@/components/offline/use-offline"
 import type { Recitation } from "@/components/quran/use-recitation"
 import { audioPack, audioSize, cancelDownload, downloadSurahAudio } from "@/lib/offline"
-import { AUDIO_SOURCE, PLAY_MODES, RECITERS, reciterById, type PlayMode, type Reciter } from "@/lib/recitation"
+import { audioSource, PLAY_MODES, RECITERS, reciterById, type PlayMode, type Reciter } from "@/lib/recitation"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -77,6 +77,7 @@ export function RecitationBar({ surahId, recitation }: { surahId: number; recita
   const { t } = useT()
   const { status, ayah, prefs } = recitation
   if (ayah == null && status === "idle") return null
+  const source = audioSource(reciterById(prefs.reciter))
   const busy = status === "loading"
   const playing = status === "playing" || busy
   const modeLabels: Record<PlayMode, string> = { surah: t("Whole surah"), ayah: t("One ayah"), repeat: t("Repeat ayah") }
@@ -155,8 +156,8 @@ export function RecitationBar({ surahId, recitation }: { surahId: number; recita
               </option>
             ))}
           </select>
-          <a href={AUDIO_SOURCE.url} rel="noopener" className="px-1 text-xs text-muted-foreground underline underline-offset-2">
-            {AUDIO_SOURCE.name}
+          <a href={source.url} rel="noopener" className="px-1 text-xs text-muted-foreground underline underline-offset-2">
+            {source.name}
           </a>
         </div>
       </div>

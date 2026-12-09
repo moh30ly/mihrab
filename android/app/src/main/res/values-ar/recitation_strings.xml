@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">تلاوة القرآن</string>
+    <string name="recitation_channel_description">يعرض التلاوة الجارية لتستمر والشاشة مطفأة</string>
+    <string name="recitation_pause">إيقاف مؤقت</string>
+    <string name="recitation_play">تشغيل</string>
+    <string name="recitation_stop">إيقاف</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recitation_channel">Koranrezitation</string>
+    <string name="recitation_channel_description">Zeigt die laufende Rezitation, damit sie bei ausgeschaltetem Bildschirm weiterläuft</string>
+    <string name="recitation_pause">Pause</string>
+    <string name="recitation_play">Abspielen</string>
+    <string name="recitation_stop">Stopp</string>
+</resources>

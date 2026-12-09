@@ -47,6 +47,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Keeps a Quran recitation playing with the screen off (live.mihrab.app.playback). -->
+        <service
+            android:name=".playback.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -64,6 +70,11 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- A Quran recitation goes on with the screen off: a media playback foreground service that keeps the CPU and Wi-Fi awake. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Listening to a recitation on the memorisation page (only while the person taps Recite). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Recording yourself on the memorisation page goes through the WebView's microphone, which needs this. -->

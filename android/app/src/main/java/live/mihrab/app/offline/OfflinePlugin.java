@@ -41,7 +41,7 @@ public class OfflinePlugin extends Plugin {
 
     private static final String COMPLETE = ".complete";
     /** Only these sites are downloaded from. */
-    private static final String[] HOSTS = { "mihrab.live", "everyayah.com" };
+    private static final String[] HOSTS = { "mihrab.live", "everyayah.com", "mp3quran.net", "archive.org" };
 
     private final ExecutorService files = Executors.newFixedThreadPool(4);
     /** Runs one download at a time. */

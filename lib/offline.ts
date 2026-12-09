@@ -12,7 +12,7 @@
 // localStorage, so the reader can find a downloaded file without waiting.
 import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core"
 import { LIBRARY_ORIGIN } from "@/lib/library"
-import { ayahAudioUrl, hasSeparateBasmala, type Reciter } from "@/lib/recitation"
+import { ayahAudioUrl, hasSeparateBasmala, recitesSurah, surahAudioUrl, type Reciter, type SurahReciter } from "@/lib/recitation"
 import { surahById } from "@/lib/quran-index"
 import recitationSizes from "@/data/recitation-sizes.json"
 
@@ -147,18 +147,30 @@ const audioFile = (ayah: number) => `${ayah}.mp3`
 
 /** Where to play an ayah from: the downloaded file first, then EveryAyah. Ayah 0 is the basmala. */
 export function ayahSources(reciter: Reciter, surah: number, ayah: number): string[] {
+  if (reciter.kind === "surah") return surahSources(reciter, surah)
   const online = ayahAudioUrl(reciter, surah, ayah)
   const pack = audioPack(reciter, surah)
   const local = offlineSupported() && isDownloaded(pack) ? localUrl(`${pack}/${audioFile(ayah)}`) : null
   return local ? [local, online] : [online]
 }
 
-/** Approximate size of one surah's recitation, in bytes, from EveryAyah's listing. */
+const SURAH_FILE = "surah.mp3"
+
+/** Where to play a whole surah from, for a reciter recorded surah by surah: the downloaded file first. */
+export function surahSources(reciter: SurahReciter, surah: number): string[] {
+  const online = surahAudioUrl(reciter, surah)
+  const pack = audioPack(reciter, surah)
+  const local = offlineSupported() && isDownloaded(pack) ? localUrl(`${pack}/${SURAH_FILE}`) : null
+  return local ? [local, online] : [online]
+}
+
+/** Approximate size of one surah's recitation, in bytes, from the source's listing; 0 when not recorded. */
 export function audioSize(reciter: Reciter, surah: number): number {
-  const sizes = (recitationSizes as Record<string, number[]>)[reciter.folder]
+  if (!recitesSurah(reciter, surah)) return 0
+  const sizes = (recitationSizes as Record<string, (number | null)[]>)[reciter.folder]
   const kb = sizes?.[surah - 1] ?? 0
   // The basmala is downloaded with each surah; about one seventh of Al-Fatihah.
-  const basmala = hasSeparateBasmala(surah) && sizes ? sizes[0] / 7 : 0
+  const basmala = reciter.kind === "ayah" && hasSeparateBasmala(surah) && sizes ? (sizes[0] ?? 0) / 7 : 0
   return Math.round((kb + basmala) * 1024)
 }
 
@@ -170,7 +182,8 @@ export function totalAudioSize(reciter: Reciter): number {
 
 function audioItems(reciter: Reciter, surah: number): Item[] {
   const info = surahById(surah)
-  if (!info) return []
+  if (!info || !recitesSurah(reciter, surah)) return []
+  if (reciter.kind === "surah") return [{ url: surahAudioUrl(reciter, surah), file: SURAH_FILE }]
   const ayahs = Array.from({ length: info.verses }, (_, i) => i + 1)
   if (hasSeparateBasmala(surah)) ayahs.unshift(0)
   return ayahs.map((a) => ({ url: ayahAudioUrl(reciter, surah, a), file: audioFile(a) }))
@@ -260,7 +273,7 @@ export function downloadSurahAudio(reciter: Reciter, surah: number) {
 }
 
 export function downloadAllAudio(reciter: Reciter) {
-  for (let s = 1; s <= 114; s++) downloadSurahAudio(reciter, s)
+  for (let s = 1; s <= 114; s++) if (recitesSurah(reciter, s)) downloadSurahAudio(reciter, s)
 }
 
 /** Stops a download, or takes it off the queue. */

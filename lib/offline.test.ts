@@ -21,7 +21,7 @@ test("without a download, ayahs play from EveryAyah", () => {
 })
 
 test("recitation sizes are known for every reciter and surah", () => {
-  for (const id of ["ghamdi", "minshawi", "minshawi-mujawwad", "abdulbasit", "abdulbasit-mujawwad"]) {
+  for (const id of ["ghamdi", "minshawi", "minshawi-mujawwad", "abdulbasit", "abdulbasit-mujawwad", "raad-kurdi"]) {
     const r = reciterById(id)
     assert.equal(r.id, id)
     for (let s = 1; s <= 114; s++) assert.ok(audioSize(r, s) > 0, `${id} ${s}`)
@@ -30,4 +30,10 @@ test("recitation sizes are known for every reciter and surah", () => {
   assert.ok(audioSize(ghamdi, 2) > audioSize(ghamdi, 3))
   const total = totalAudioSize(ghamdi) / 1024 / 1024
   assert.ok(total > 380 && total < 460, String(total))
+})
+
+test("a surah-by-surah reciter downloads and plays the surah's file", () => {
+  const raad = reciterById("raad-kurdi")
+  assert.deepEqual(ayahSources(raad, 2, 255), ["https://cdn.mp3quran.net/audio/raad-kurdi/r1/002.mp3"])
+  assert.equal(audioPack(raad, 2), "audio/raad-kurdi/2")
 })
