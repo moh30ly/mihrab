@@ -721,7 +721,7 @@
   "{n} million": "{n} 百万",
   "{n} missed": "漏掉 {n}",
   "{n} notes": "{n} 条笔记",
-  "{n} of 114 surahs downloaded": "已下载 {n}/114 章",
+  "{n} of {total} surahs downloaded": "已下载 {n}/{total} 章",
   "{n} right": "正确 {n}",
   "{n} rounds completed": "已完成 {n} 轮",
   "{n} thousand": "{n} 千",

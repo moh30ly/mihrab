@@ -54,7 +54,11 @@ export function QuranSources() {
         <a className="underline underline-offset-2" href="https://mp3quran.net/" rel="noopener">
           mp3quran.net
         </a>
-        , with its ayah timings. The audio is streamed when you press play and needs an internet connection, unless you
+        , with its ayah timings. Abdulrahman Mosad, the twelve surahs of his published on the{" "}
+        <a className="underline underline-offset-2" href="https://archive.org/details/010_20221110" rel="noopener">
+          Internet Archive
+        </a>
+        , played whole. The audio is streamed when you press play and needs an internet connection, unless you
         download it in the Android app.
       </p>
       <p>

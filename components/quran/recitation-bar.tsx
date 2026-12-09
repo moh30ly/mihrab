@@ -5,7 +5,7 @@ import { DownloadHint } from "@/components/offline/download-hint"
 import { formatBytes, useCanDownload, useOfflineState, useOnline } from "@/components/offline/use-offline"
 import type { Recitation } from "@/components/quran/use-recitation"
 import { audioPack, audioSize, cancelDownload, downloadSurahAudio } from "@/lib/offline"
-import { audioSource, PLAY_MODES, RECITERS, reciterById, type PlayMode, type Reciter } from "@/lib/recitation"
+import { audioSource, followsAyahs, PLAY_MODES, RECITERS, recitesSurah, reciterById, reciterFor, type PlayMode, type Reciter } from "@/lib/recitation"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -14,8 +14,18 @@ export function reciterLabel(r: Reciter, locale: string, t: (k: string) => strin
   return r.style === "mujawwad" ? `${name} (${t("Mujawwad")})` : name
 }
 
-/** Choose who recites; shared by the Quran reader and the memorisation page. */
-export function ReciterSelect({ value, onChange, className }: { value: string; onChange: (id: string) => void; className?: string }) {
+/** Choose who recites; shared by the Quran reader and the memorisation page. `only` narrows the list. */
+export function ReciterSelect({
+  value,
+  onChange,
+  className,
+  only,
+}: {
+  value: string
+  onChange: (id: string) => void
+  className?: string
+  only?: (r: Reciter) => boolean
+}) {
   const { t, locale } = useT()
   return (
     <select
@@ -24,7 +34,7 @@ export function ReciterSelect({ value, onChange, className }: { value: string; o
       onChange={(e) => onChange(e.target.value)}
       className={cn("h-9 min-w-0 rounded-full border border-border bg-card px-3 text-sm text-ink", className)}
     >
-      {RECITERS.map((r) => (
+      {RECITERS.filter((r) => !only || only(r)).map((r) => (
         <option key={r.id} value={r.id}>
           {reciterLabel(r, locale, t)}
         </option>
@@ -77,11 +87,14 @@ export function RecitationBar({ surahId, recitation }: { surahId: number; recita
   const { t } = useT()
   const { status, ayah, prefs } = recitation
   if (ayah == null && status === "idle") return null
-  const source = audioSource(reciterById(prefs.reciter))
+  const reciter = reciterFor(prefs.reciter, surahId)
+  const source = audioSource(reciter)
+  // A reciter without ayah timings plays the whole surah: no ayah to show, skip or repeat.
+  const byAyah = followsAyahs(reciter)
   const busy = status === "loading"
   const playing = status === "playing" || busy
   const modeLabels: Record<PlayMode, string> = { surah: t("Whole surah"), ayah: t("One ayah"), repeat: t("Repeat ayah") }
-  const where = ayah === 0 ? t("Basmala") : t("Ayah {n}", { n: `${surahId}:${ayah}` })
+  const where = !byAyah ? t("Whole surah") : ayah === 0 ? t("Basmala") : t("Ayah {n}", { n: `${surahId}:${ayah}` })
 
   return (
     <div
@@ -91,14 +104,16 @@ export function RecitationBar({ surahId, recitation }: { surahId: number; recita
     >
       <div className="mx-auto max-w-3xl rounded-[1.5rem] border border-gold/60 bg-card/95 px-3 py-2 shadow-lg backdrop-blur">
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => recitation.skip(-1)}
-            aria-label={t("Previous ayah")}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink hover:bg-secondary"
-          >
-            <SkipBack className="size-5 rtl:rotate-180" aria-hidden />
-          </button>
+          {byAyah ? (
+            <button
+              type="button"
+              onClick={() => recitation.skip(-1)}
+              aria-label={t("Previous ayah")}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink hover:bg-secondary"
+            >
+              <SkipBack className="size-5 rtl:rotate-180" aria-hidden />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={status === "error" ? () => ayah != null && recitation.play(ayah || 1) : recitation.toggle}
@@ -115,14 +130,16 @@ export function RecitationBar({ surahId, recitation }: { surahId: number; recita
               <Play className="size-5 fill-current" aria-hidden />
             )}
           </button>
-          <button
-            type="button"
-            onClick={() => recitation.skip(1)}
-            aria-label={t("Next ayah")}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink hover:bg-secondary"
-          >
-            <SkipForward className="size-5 rtl:rotate-180" aria-hidden />
-          </button>
+          {byAyah ? (
+            <button
+              type="button"
+              onClick={() => recitation.skip(1)}
+              aria-label={t("Next ayah")}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink hover:bg-secondary"
+            >
+              <SkipForward className="size-5 rtl:rotate-180" aria-hidden />
+            </button>
+          ) : null}
           <p className="min-w-0 flex-1 truncate px-1 text-sm font-medium text-brass tabular-nums" aria-live="polite">
             {where}
           </p>
@@ -142,20 +159,27 @@ export function RecitationBar({ surahId, recitation }: { surahId: number; recita
           </div>
         ) : null}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <ReciterSelect value={prefs.reciter} onChange={recitation.setReciter} className="max-w-full flex-1 basis-48" />
-          <SurahDownload surahId={surahId} reciterId={prefs.reciter} />
-          <select
-            aria-label={t("When an ayah ends")}
-            value={prefs.mode}
-            onChange={(e) => recitation.setMode(e.target.value as PlayMode)}
-            className="h-9 rounded-full border border-border bg-card px-3 text-sm text-ink"
-          >
-            {PLAY_MODES.map((m) => (
-              <option key={m} value={m}>
-                {modeLabels[m]}
-              </option>
-            ))}
-          </select>
+          <ReciterSelect
+            value={reciter.id}
+            onChange={recitation.setReciter}
+            only={(r) => recitesSurah(r, surahId)}
+            className="max-w-full flex-1 basis-48"
+          />
+          <SurahDownload surahId={surahId} reciterId={reciter.id} />
+          {byAyah ? (
+            <select
+              aria-label={t("When an ayah ends")}
+              value={prefs.mode}
+              onChange={(e) => recitation.setMode(e.target.value as PlayMode)}
+              className="h-9 rounded-full border border-border bg-card px-3 text-sm text-ink"
+            >
+              {PLAY_MODES.map((m) => (
+                <option key={m} value={m}>
+                  {modeLabels[m]}
+                </option>
+              ))}
+            </select>
+          ) : null}
           <a href={source.url} rel="noopener" className="px-1 text-xs text-muted-foreground underline underline-offset-2">
             {source.name}
           </a>

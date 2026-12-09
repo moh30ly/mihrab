@@ -721,7 +721,7 @@
   "{n} million": "{n} milioni",
   "{n} missed": "{n} saltate",
   "{n} notes": "{n} note",
-  "{n} of 114 surahs downloaded": "{n} di 114 sure scaricate",
+  "{n} of {total} surahs downloaded": "{n} di {total} sure scaricate",
   "{n} right": "{n} giuste",
   "{n} rounds completed": "{n} giri completati",
   "{n} thousand": "{n} mila",

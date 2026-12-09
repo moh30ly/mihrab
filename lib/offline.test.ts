@@ -37,3 +37,11 @@ test("a surah-by-surah reciter downloads and plays the surah's file", () => {
   assert.deepEqual(ayahSources(raad, 2, 255), ["https://cdn.mp3quran.net/audio/raad-kurdi/r1/002.mp3"])
   assert.equal(audioPack(raad, 2), "audio/raad-kurdi/2")
 })
+
+test("a reciter with only some surahs has sizes for those alone", () => {
+  const mosad = reciterById("mosad")
+  assert.equal(mosad.id, "mosad")
+  assert.ok(audioSize(mosad, 10) > 10_000_000)
+  assert.equal(audioSize(mosad, 2), 0)
+  assert.deepEqual(ayahSources(mosad, 87, 1), ["https://archive.org/download/010_20221110/087.mp3"])
+})

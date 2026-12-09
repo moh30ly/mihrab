@@ -29,7 +29,7 @@ import {
   type LibraryKind,
 } from "@/lib/offline"
 import { SURAHS } from "@/lib/quran-index"
-import { loadRecitationPrefs, reciterById, saveRecitationPrefs } from "@/lib/recitation"
+import { loadRecitationPrefs, recitesSurah, reciterById, saveRecitationPrefs } from "@/lib/recitation"
 import { IRABS, TAFSIRS, type TafsirInfo } from "@/lib/tafsir"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -172,6 +172,7 @@ function Recitations() {
   const reciter = reciterById(reciterId)
   const prefix = `audio/${reciter.id}/`
   const count = downloadedSurahs(s, reciter)
+  const total = SURAHS.filter((x) => recitesSurah(reciter, x.id)).length
   const busy = Object.keys(s.jobs).some((p) => p.startsWith(prefix) && s.jobs[p].status !== "error")
   const remaining = SURAHS.filter((x) => s.packs[audioPack(reciter, x.id)] == null).reduce((sum, x) => sum + audioSize(reciter, x.id), 0)
 
@@ -190,7 +191,7 @@ function Recitations() {
         <ReciterSelect value={reciter.id} onChange={choose} className="max-w-full flex-1 basis-56" />
       </div>
       <p className="mt-3 text-sm text-ink">
-        {t("{n} of 114 surahs downloaded", { n: count })}
+        {t("{n} of {total} surahs downloaded", { n: count, total })}
         {count ? ` · ${formatBytes(usedBytes(s, prefix), locale)}` : ""}
         <span className="text-muted-foreground"> · {t("whole Quran about {size}", { size: formatBytes(totalAudioSize(reciter), locale) })}</span>
       </p>
@@ -199,7 +200,7 @@ function Recitations() {
           <button type="button" onClick={() => void cancelAll(prefix)} className={cn(btn, "border border-border bg-card text-ink hover:bg-secondary")}>
             <X className="size-4" aria-hidden /> {t("Stop downloads")}
           </button>
-        ) : count < 114 ? (
+        ) : count < total ? (
           <button
             type="button"
             disabled={!online}
@@ -226,7 +227,7 @@ function Recitations() {
       <details className="mt-3">
         <summary className="cursor-pointer py-1 text-sm font-medium text-grove">{t("Choose surahs")}</summary>
         <ul className="mt-1 divide-y divide-border">
-          {SURAHS.map((x) => (
+          {SURAHS.filter((x) => recitesSurah(reciter, x.id)).map((x) => (
             <PackRow
               key={x.id}
               path={audioPack(reciter, x.id)}

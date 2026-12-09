@@ -56,6 +56,18 @@ export const RECITERS: readonly Reciter[] = [
     source: MP3QURAN,
     timed: true,
   },
+  {
+    // Only these surahs of his are published; they come without ayah timings.
+    id: "mosad",
+    kind: "surah",
+    name: "Abdulrahman Mosad",
+    nameAr: "عبد الرحمن مسعد",
+    style: "murattal",
+    folder: "https://archive.org/download/010_20221110/",
+    source: { name: "Internet Archive", url: "https://archive.org/details/010_20221110" },
+    surahs: [10, 19, 23, 29, 32, 49, 73, 78, 87, 88, 100, 107],
+    timed: false,
+  },
 ]
 
 export const DEFAULT_RECITER = RECITERS[0]
@@ -74,6 +86,17 @@ export function reciterById(id: string | null | undefined): Reciter {
 /** Whether a reciter recorded this surah. */
 export function recitesSurah(reciter: Reciter, surah: number) {
   return reciter.kind === "ayah" || !reciter.surahs || reciter.surahs.includes(surah)
+}
+
+/** The chosen reciter if they recorded this surah, otherwise the default one. */
+export function reciterFor(id: string | null | undefined, surah: number): Reciter {
+  const r = reciterById(id)
+  return recitesSurah(r, surah) ? r : DEFAULT_RECITER
+}
+
+/** Whether the player can follow a reciter ayah by ayah (highlight, repeat, stop after one). */
+export function followsAyahs(reciter: Reciter) {
+  return reciter.kind === "ayah" || reciter.timed
 }
 
 /** The reciters who recorded this surah. */

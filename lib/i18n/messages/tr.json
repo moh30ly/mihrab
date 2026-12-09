@@ -721,7 +721,7 @@
   "{n} million": "{n} milyon",
   "{n} missed": "{n} atlandı",
   "{n} notes": "{n} not",
-  "{n} of 114 surahs downloaded": "114 sureden {n} indirildi",
+  "{n} of {total} surahs downloaded": "{total} sureden {n} indirildi",
   "{n} right": "{n} doğru",
   "{n} rounds completed": "{n} tur tamamlandı",
   "{n} thousand": "{n} bin",

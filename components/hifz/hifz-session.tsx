@@ -24,7 +24,7 @@ import { canListen, ensureMic, listen, type ListenError, type Listening, type Li
 import { ReciterSelect } from "@/components/quran/recitation-bar"
 import { ayahSources, offlineSupported } from "@/lib/offline"
 import { SpeechModel } from "@/components/offline/downloads"
-import { ayahSpan, loadRecitationPrefs, playAyahOnce, playSpan, reciterById, saveRecitationPrefs, surahTimings } from "@/lib/recitation"
+import { ayahSpan, followsAyahs, loadRecitationPrefs, playAyahOnce, playSpan, recitesSurah, reciterById, reciterFor, saveRecitationPrefs, surahTimings } from "@/lib/recitation"
 import { NoArabicVoiceError, isNativeSpeech, speakArabic, stopSpeaking } from "@/lib/speak"
 import { cn } from "@/lib/utils"
 import { useT } from "@/lib/i18n"
@@ -333,7 +333,9 @@ export function HifzSession({ surahId, verses }: { surahId: number; verses: Vers
     const audio = (audioRef.current ??= new Audio())
     const abort = new AbortController()
     abortRef.current = abort
-    const r = reciterById(reciter)
+    // Memorizing goes ayah by ayah, so only reciters with ayah timings fit.
+    const chosen = reciterFor(reciter, surahId)
+    const r = followsAyahs(chosen) ? chosen : reciterById(null)
     // A reciter recorded surah by surah: play just this ayah's part of the surah's file.
     const timings = r.kind === "surah" ? await surahTimings(r, surahId) : null
     if (run !== playRun.current) return
@@ -745,7 +747,12 @@ export function HifzSession({ surahId, verses }: { surahId: number; verses: Vers
                 ))}
               </select>
             </span>
-            <ReciterSelect value={reciter} onChange={setReciter} className="h-12 max-w-[14rem]" />
+            <ReciterSelect
+              value={followsAyahs(reciterFor(reciter, surahId)) ? reciterFor(reciter, surahId).id : reciterById(null).id}
+              onChange={setReciter}
+              only={(r) => followsAyahs(r) && recitesSurah(r, surahId)}
+              className="h-12 max-w-[14rem]"
+            />
             {prefs.level > 0 && mode !== "result" ? (
               <button
                 type="button"

@@ -16,6 +16,7 @@ import {
   loadRecitationPrefs,
   nextAyah,
   reciterById,
+  reciterFor,
   saveRecitationPrefs,
   startAyah,
   surahTimings,
@@ -128,7 +129,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
   useEffect(() => {
     const p = loadRecitationPrefs()
     state.current.prefs = p
-    const r = reciterById(p.reciter)
+    const r = reciterFor(p.reciter, surahId)
     // Have the ayah timings ready before play is pressed.
     if (r.kind === "surah") void surahTimings(r, surahId)
     // The saved reciter lives in localStorage, which only exists after hydration.
@@ -154,7 +155,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
   const nowPlaying = useCallback(
     (n: number | null, playing: boolean) => ({
       title: n == null || n === 0 ? surahName : `${surahName} · ${surahId}:${n}`,
-      text: reciterById(state.current.prefs.reciter).name,
+      text: reciterFor(state.current.prefs.reciter, surahId).name,
       playing,
     }),
     [surahId, surahName],
@@ -292,7 +293,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
     (n: number) => {
       const s = state.current
       const a = audio()
-      const reciter = reciterById(s.prefs.reciter)
+      const reciter = reciterFor(s.prefs.reciter, surahId)
       s.element = true
       announce(n)
       setStatus("loading")
@@ -327,8 +328,10 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
   const playSpan = useCallback(
     (n: number) => {
       const s = state.current
-      const reciter = reciterById(s.prefs.reciter)
+      const reciter = reciterFor(s.prefs.reciter, surahId)
       if (reciter.kind !== "surah") return
+      // Without timings, the surah plays from its start.
+      if (!reciter.timed) n = 0
       const a = audio()
       const gen = s.gen
       s.element = true
@@ -400,7 +403,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
       const ctx = context()
       if (!ctx) return playElement(n)
       s.pending = n
-      const c = await clip(reciterById(s.prefs.reciter), n)
+      const c = await clip(reciterFor(s.prefs.reciter, surahId), n)
       if (gen !== s.gen) return
       if (s.pending === n) s.pending = null
       // The play mode changed while this loaded, or it was already lined up.
@@ -433,7 +436,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
       // The only ayah lined up is the one playing now: fetch the next straight away.
       if (s.items.length === 1) ahead(item, gen)
     },
-    [ahead, clip, context, onItemEnded, playElement, total],
+    [ahead, clip, context, onItemEnded, playElement, surahId, total],
   )
   const tickFn = useRef(tick)
   useEffect(() => {
@@ -444,7 +447,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
   /** Starts reciting from ayah `n`. Called from a tap, so the audio is allowed to start. */
   const load = useCallback(
     (n: number) => {
-      const reciter = reciterById(state.current.prefs.reciter)
+      const reciter = reciterFor(state.current.prefs.reciter, surahId)
       cancel(reciter.kind === "surah")
       tickRef.current ??= setInterval(() => tickFn.current(), 100)
       backgroundPlaybackStarted(nowPlaying(n, true), reciter.kind === "ayah")
@@ -455,7 +458,7 @@ export function useRecitation({ surahId, surahName, total }: { surahId: number; 
       setStatus("loading")
       void lineUp(n, null, null, state.current.gen)
     },
-    [announce, cancel, context, lineUp, nowPlaying, playSpan],
+    [announce, cancel, context, lineUp, nowPlaying, playSpan, surahId],
   )
 
   const play = useCallback((n: number) => load(startAyah(surahId, n, state.current.prefs.mode)), [load, surahId])
