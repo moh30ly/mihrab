@@ -40,6 +40,7 @@ import {
 import { isInsideReminderWindow, reminderStorageKey } from "@/lib/reminders"
 import { duhaWindow, extraEventsForDay, zakatEvent, type ExtraEvent } from "@/lib/extra-reminders"
 import { ExtraRemindersPanel } from "@/components/extra-reminders-panel"
+import { DedicationCard } from "@/components/dedication"
 import { GoodDeedCard } from "@/components/good-deed-card"
 import { ContinueReading } from "@/components/quran/continue-reading"
 import {
@@ -590,6 +591,8 @@ export function MihrabApp() {
           </div>
         )}
       </div>
+
+      <DedicationCard className="mt-6" />
 
       <CityPicker open={cityOpen} onOpenChange={setCityOpen} onSelect={adopt} />
       <CalculationSheet

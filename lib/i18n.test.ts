@@ -32,3 +32,14 @@ test("every translation keeps the English placeholders", () => {
     }
   }
 })
+
+test("the dedication names Jamil and Halima in every language", () => {
+  const names = {
+    en: ["Jamil", "Halima"], ar: ["جميل", "حليمة"], de: ["Jamil", "Halima"], it: ["Jamil", "Halima"], zh: ["贾米勒", "哈丽玛"],
+    ja: ["ジャミール", "ハリーマ"], tr: ["Cemil", "Halime"], pt: ["Jamil", "Halima"], es: ["Jamil", "Halima"], ru: ["Джамил", "Халим"],
+  }
+  const lines = ["Jamil and Halima", "I dedicate Mihrab to my father, Jamil, and my mother, Halima.", "Dedicated to my parents, Jamil and Halima"]
+  for (const { code } of LOCALES) {
+    for (const line of lines) for (const name of names[code]) assert.ok(translate(code, line).includes(name), `${code}: ${line}`)
+  }
+})
