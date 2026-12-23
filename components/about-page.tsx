@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { ExternalLink, HandHeart } from "lucide-react"
 import { ArabicTitle } from "@/components/arabic-title"
+import { Dedication } from "@/components/dedication"
 import { Frieze, StarMark } from "@/components/ornament"
 import { AIDGAZA_SITE, aidgazaTeamUrl } from "@/lib/aidgaza"
 import { useT } from "@/lib/i18n"
@@ -46,6 +47,8 @@ export function AboutPage() {
           </a>
         </div>
       </section>
+
+      <Dedication className="mt-6" />
 
       <section className="andalus-card mt-6 px-5 py-5">
         <h2 className="font-display text-2xl text-grove">{t("What Mihrab is")}</h2>
